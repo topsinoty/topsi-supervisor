@@ -3,9 +3,9 @@ package core_test
 import (
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/modules/supervisor/core"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-supervisor/core"
 )
 
 var files = values.Contract{Service: "os.files#Files", Version: "0.5.0", Pin: "sha256:files"}

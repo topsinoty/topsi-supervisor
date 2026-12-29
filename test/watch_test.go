@@ -3,8 +3,8 @@ package core_test
 import (
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 func Test_s09_a_refused_watch_observes_nothing(t *testing.T) {

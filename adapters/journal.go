@@ -3,10 +3,10 @@ package adapters
 import (
 	"fmt"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/supervisor/core"
-	"topsinoty.com/os/share/contracts/call/journal"
-	"topsinoty.com/os/share/contracts/call/process"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-supervisor/bindings/journal"
+	"github.com/topsinoty/topsi-supervisor/bindings/process"
+	"github.com/topsinoty/topsi-supervisor/core"
 )
 
 type Journal struct{}

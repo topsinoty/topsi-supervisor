@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"errors"
 
-	"topsinoty.com/lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 const (

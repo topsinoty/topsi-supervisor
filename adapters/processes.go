@@ -1,10 +1,10 @@
 package adapters
 
 import (
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/supervisor/core"
-	"topsinoty.com/os/share/contracts/call/process"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-supervisor/bindings/process"
+	"github.com/topsinoty/topsi-supervisor/core"
 )
 
 type Processes struct{}

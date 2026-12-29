@@ -1,9 +1,9 @@
 package adapters
 
 import (
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/os/share/contracts/call/loader"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-supervisor/bindings/loader"
 )
 
 type Roles struct{}

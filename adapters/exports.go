@@ -3,11 +3,11 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/supervisor/core"
-	provided "topsinoty.com/os/share/contracts/provide/supervisor"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	provided "github.com/topsinoty/topsi-supervisor/bindings/supervisor"
+	"github.com/topsinoty/topsi-supervisor/core"
 )
 
 func Export(supervisor *core.Supervisor) {

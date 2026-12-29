@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"topsinoty.com/lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 type Supervisor struct {
