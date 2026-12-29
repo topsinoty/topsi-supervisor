@@ -2,7 +2,7 @@
 
 One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the supervisor: it watches processes, stops a hung one and has its role started again.
 
-It provides `os.supervisor#Supervisor@0.5.0` and calls `os.process#Process@0.5.0`, `os.loader#Loader@0.5.0`, `os.journal#Journal@0.5.0`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
+It provides `os.supervisor#Supervisor` and calls `os.process#Process`, `os.loader#Loader`, `os.journal#Journal`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
 
 - `contracts/` holds the Smithy file of every contract it uses. It owns `supervisor.smithy`; the others are copies of the released versions, which never change.
 - `manifest.toml` says which of them it provides and calls, and what it needs.

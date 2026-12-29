@@ -3,6 +3,7 @@ package core
 import (
 	"cmp"
 	"errors"
+	"slices"
 
 	"github.com/topsinoty/topsi-lib/go/values"
 )
@@ -28,28 +29,29 @@ func (supervisor *Supervisor) Investigate() error {
 		failed = cmp.Or(failed, supervisor.record(kept))
 	}
 
-	for _, expired := range supervisor.takeExpired(caller.Tick) {
-		found := report{finding: supervisor.recoverTarget(expired)}
-		failed = cmp.Or(failed, supervisor.record(found))
-	}
+	for {
+		expired, found := supervisor.takeExpired(caller.Tick)
 
-	return failed
+		if !found {
+			return failed
+		}
+
+		made := report{finding: supervisor.recoverTarget(expired)}
+		failed = cmp.Or(failed, supervisor.record(made))
+	}
 }
 
-func (supervisor *Supervisor) takeExpired(tick uint64) []watch {
-	var expired, waiting []watch
+func (supervisor *Supervisor) takeExpired(tick uint64) (watch, bool) {
+	index := slices.IndexFunc(supervisor.watches, func(made watch) bool { return made.deadline <= tick })
 
-	for _, made := range supervisor.watches {
-		if made.deadline <= tick {
-			expired = append(expired, made)
-		} else {
-			waiting = append(waiting, made)
-		}
+	if index < 0 {
+		return watch{}, false
 	}
 
-	supervisor.watches = waiting
+	expired := supervisor.watches[index]
+	supervisor.watches = slices.Delete(supervisor.watches, index, index+1)
 
-	return expired
+	return expired, true
 }
 
 func (supervisor *Supervisor) recoverTarget(expired watch) Finding {
@@ -71,6 +73,8 @@ func (supervisor *Supervisor) recoverTarget(expired watch) Finding {
 	if finding.Unconfirmed != nil {
 		return finding
 	}
+
+	supervisor.watches = slices.DeleteFunc(supervisor.watches, expired.covers)
 
 	if expired.role != nil {
 		finding.Restart = supervisor.restart(*expired.role)

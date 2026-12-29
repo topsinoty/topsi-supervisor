@@ -25,6 +25,14 @@ type watch struct {
 	role     *values.Contract
 }
 
+func (expired watch) covers(made watch) bool {
+	if made.target != expired.target {
+		return false
+	}
+
+	return made.role == nil || expired.role != nil && *made.role == *expired.role
+}
+
 type report struct {
 	finding  Finding
 	attempts int

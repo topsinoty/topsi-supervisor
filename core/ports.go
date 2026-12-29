@@ -13,10 +13,6 @@ const (
 	Terminated
 )
 
-var states = [...]string{"SUSPENDED", "READY", "RUNNING", "WAITING", "ACTIVE", "TERMINATED"}
-
-func (state State) String() string { return states[state] }
-
 type End uint8
 
 const (
@@ -24,10 +20,6 @@ const (
 	Killed
 	Faulted
 )
-
-var ends = [...]string{"EXITED", "KILLED", "FAULTED"}
-
-func (end End) String() string { return ends[end] }
 
 type Processes interface {
 	Caller() (Caller, error)

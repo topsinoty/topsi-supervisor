@@ -194,3 +194,20 @@ func Test_s09_d05_every_refused_report_of_one_investigation_is_kept_in_order(t *
 		t.Fatal(system.calls)
 	}
 }
+
+func Test_s09_a_target_watched_twice_is_recovered_once(t *testing.T) {
+	supervisor, system := opened()
+	watches(t, supervisor, &files)
+	watches(t, supervisor, &files)
+	system.caller.Tick = 5
+	watches(t, supervisor, nil)
+
+	for _, tick := range []uint64{10, 15} {
+		system.caller.Tick = tick
+		test.Expect(t, supervisor.Investigate(), "ok")
+	}
+
+	if system.count("Kill p1") != 1 || system.count("Start os.files#Files") != 1 {
+		t.Fatal(system.calls)
+	}
+}
