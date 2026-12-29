@@ -1,5 +1,5 @@
 name = 'supervisor'
-version = '0.1.0'
+version = '0.2.0'
 imports = ['os.process#Process@0.5.0', 'os.loader#Loader@0.5.0', 'os.journal#Journal@0.5.0']
 exports = ['os.supervisor#Supervisor@0.5.0']
 needs = [

@@ -1,8 +1,0 @@
-package topsinoty:supervisor;
-
-world supervisor {
-    import os:process/process@0.5.0;
-    import os:loader/loader@0.5.0;
-    import os:journal/journal@0.5.0;
-    export os:supervisor/supervisor@0.5.0;
-}
