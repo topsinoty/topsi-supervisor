@@ -77,7 +77,7 @@ func (supervisor *Supervisor) recoverTarget(expired watch) Finding {
 	supervisor.watches = slices.DeleteFunc(supervisor.watches, expired.covers)
 
 	if expired.role != nil {
-		finding.Restart = supervisor.restart(*expired.role)
+		finding.Restart = supervisor.restart(*expired.role, expired.module)
 	}
 
 	return finding
@@ -91,12 +91,12 @@ func (supervisor *Supervisor) isolateAndKill(target string) error {
 	return supervisor.processes.Kill(target)
 }
 
-func (supervisor *Supervisor) restart(role values.Contract) Restart {
+func (supervisor *Supervisor) restart(role values.Contract, module string) Restart {
 	if supervisor.restarts[role] >= RestartLimit {
 		return Restart{Role: &role, LimitReached: true}
 	}
 
-	instance, err := supervisor.roles.Start(role)
+	instance, err := supervisor.processes.Spawn(module)
 
 	if !hadNoEffect(err) {
 		supervisor.restarts[role]++

@@ -9,7 +9,8 @@ import (
 
 type Supervisor struct {
 	processes  Processes
-	roles      Roles
+	packages   Packages
+	desktop    Desktop
 	journal    Journal
 	issued     uint64
 	watches    []watch
@@ -20,6 +21,7 @@ type Supervisor struct {
 type watch struct {
 	id       string
 	target   string
+	module   string
 	interval uint64
 	deadline uint64
 	role     *values.Contract
@@ -38,10 +40,11 @@ type report struct {
 	attempts int
 }
 
-func New(processes Processes, roles Roles, journal Journal) *Supervisor {
+func New(processes Processes, packages Packages, desktop Desktop, journal Journal) *Supervisor {
 	return &Supervisor{
 		processes: processes,
-		roles:     roles,
+		packages:  packages,
+		desktop:   desktop,
 		journal:   journal,
 		restarts:  map[values.Contract]int{},
 	}
@@ -64,16 +67,8 @@ func (supervisor *Supervisor) Watch(target string, interval uint64, role *values
 		return "", err
 	}
 
-	if role != nil {
-		server, err := supervisor.roles.Server(*role)
-
-		if err != nil {
-			return "", err
-		}
-
-		if server != target {
-			return "", values.Denied
-		}
+	if role != nil && !slices.Contains(caller.Roles, role.Service) {
+		return "", values.Denied
 	}
 
 	supervisor.issued++
@@ -82,6 +77,7 @@ func (supervisor *Supervisor) Watch(target string, interval uint64, role *values
 	supervisor.watches = append(supervisor.watches, watch{
 		id:       id,
 		target:   target,
+		module:   caller.Module,
 		interval: interval,
 		deadline: deadline,
 		role:     role,

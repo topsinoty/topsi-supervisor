@@ -6,7 +6,7 @@ import (
 )
 
 func init() {
-	adapters.Export(core.New(adapters.Processes{}, adapters.Roles{}, adapters.Journal{}))
+	adapters.Export(core.New(adapters.Processes{}, adapters.Packages{}, adapters.Desktop{}, adapters.Journal{}))
 }
 
 func main() {}

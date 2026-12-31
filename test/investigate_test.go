@@ -15,18 +15,17 @@ func Test_s09_an_expired_target_is_isolated_stopped_confirmed_restarted_and_reco
 	finding := expires(t, supervisor, system, &files)
 
 	if !slices.Equal(system.calls, []string{
-		"Server os.files#Files",
 		"State p1",
 		"Suspend p1",
 		"Kill p1",
 		"ConfirmEnd p1",
-		"Start os.files#Files",
+		"Spawn fs",
 		"Record p1",
 	}) {
 		t.Fatal(system.calls)
 	}
 
-	if !finding.StopRequested || finding.End != core.Killed || finding.Restart.Instance != "replacement" {
+	if !finding.StopRequested || finding.End != core.Killed || finding.Restart.Instance != "p1" {
 		t.Fatal(finding)
 	}
 }
@@ -43,7 +42,7 @@ func Test_s09_a_step_that_fails_ends_the_recovery_without_a_restart(t *testing.T
 		system.failing[failing] = values.Unknown
 		finding := expires(t, supervisor, system, &files)
 
-		if !slices.Equal(system.calls[1:], want) {
+		if !slices.Equal(system.calls, want) {
 			t.Fatal(failing, system.calls)
 		}
 
@@ -75,7 +74,7 @@ func Test_s09_only_a_restart_that_may_have_happened_uses_one_of_the_three(t *tes
 		{values.Failed, 3},
 	} {
 		supervisor, system := opened()
-		system.failing["Start"] = given.failure
+		system.failing["Spawn"] = given.failure
 
 		var last core.Finding
 
@@ -83,7 +82,7 @@ func Test_s09_only_a_restart_that_may_have_happened_uses_one_of_the_three(t *tes
 			last = expires(t, supervisor, system, &files)
 		}
 
-		if got := system.count("Start os.files#Files"); got != given.want {
+		if got := system.count("Spawn fs"); got != given.want {
 			t.Fatal(given.failure, got)
 		}
 
@@ -107,7 +106,7 @@ func Test_s09_d05_a_refused_report_is_kept_and_recorded_once_without_a_second_re
 	test.Expect(t, supervisor.Investigate(), "ok")
 	test.Expect(t, supervisor.Investigate(), "ok")
 
-	if system.count("Record p1") != 4 || system.count("Kill p1") != 1 || system.count("Start os.files#Files") != 1 {
+	if system.count("Record p1") != 4 || system.count("Kill p1") != 1 || system.count("Spawn fs") != 1 {
 		t.Fatal(system.calls)
 	}
 
@@ -195,6 +194,20 @@ func Test_s09_d05_every_refused_report_of_one_investigation_is_kept_in_order(t *
 	}
 }
 
+func Test_s09_a_target_started_by_another_process_is_restarted_from_its_module(t *testing.T) {
+	supervisor, system := opened()
+	system.caller.Process = "p2"
+	system.caller.Module = "notes"
+	_, err := supervisor.Watch("p2", 10, &files)
+	test.Expect(t, err, "ok")
+	system.caller.Tick = 10
+	test.Expect(t, supervisor.Investigate(), "ok")
+
+	if system.count("Spawn notes") != 1 || system.count("Spawn fs") != 0 || system.found[0].Restart.Instance != "p1" {
+		t.Fatal(system.calls, system.found)
+	}
+}
+
 func Test_s09_a_target_watched_twice_is_recovered_once(t *testing.T) {
 	supervisor, system := opened()
 	watches(t, supervisor, &files)
@@ -207,7 +220,7 @@ func Test_s09_a_target_watched_twice_is_recovered_once(t *testing.T) {
 		test.Expect(t, supervisor.Investigate(), "ok")
 	}
 
-	if system.count("Kill p1") != 1 || system.count("Start os.files#Files") != 1 {
+	if system.count("Kill p1") != 1 || system.count("Spawn fs") != 1 {
 		t.Fatal(system.calls)
 	}
 }

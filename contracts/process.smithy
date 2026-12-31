@@ -3,17 +3,17 @@ $version: "2"
 namespace os.process
 
 use os.types#Amount
+use os.types#Arguments
 use os.types#Id
 use os.types#Ids
 use os.types#Interrupted
-use os.types#ModuleId
 use os.types#ProcessId
 use os.types#Rejected
 use os.types#ThreadId
 
-/// The single process interface for the loader, utilities and authorized programs.
+/// The single process interface. Each operation is an ordinary call that the kernel checks against the caller's staged needs.
 service Process {
-    version: "0.5.0"
+    version: "0.6.0"
     operations: [
         Spawn
         ForkThread
@@ -24,6 +24,8 @@ service Process {
         Inspect
         Kill
         Origin
+        Sleep
+        Wake
     ]
     errors: [
         Rejected
@@ -31,11 +33,14 @@ service Process {
     ]
 }
 
-/// Create a stopped process for a validated staged module under loader authority, and return it with its initial thread. The process can accept calls once that thread is WAITING. Refused with MISSING for a module that is not staged, UNSUPPORTED for an image the platform cannot run and EXHAUSTED without a thread left.
+/// Start a process of a staged module as a child of the caller, granted the needs the module was staged with. When the module serves os.program#Program, the kernel calls its Run with the arguments, and the process ends when Run returns unless it serves another service. A process ends with the process that spawned it. Calls to the services it serves wait until it can take them. Refused with MISSING for a module that is not staged, UNSUPPORTED for an image the platform cannot run and EXHAUSTED without a thread left.
 operation Spawn {
     input := {
         @required
-        module: ModuleId
+        module: Id
+
+        @required
+        arguments: Arguments
     }
 
     output := {
@@ -84,7 +89,7 @@ operation Suspend {
 /// Relinquish the current thread's turn.
 operation Yield {}
 
-/// Read the retained exit status of a process that has ended. Refused with BUSY while it still runs, MISSING for an unknown process and CONFLICT for the caller itself.
+/// Wait until a process has ended and return how: EXITED with the code and text its Program.Run returned, KILLED or FAULTED. Refused with MISSING for an unknown process and CONFLICT for the caller itself.
 @readonly
 operation Wait {
     input := {
@@ -97,6 +102,8 @@ operation Wait {
         end: End
 
         code: Integer
+
+        text: String
     }
 }
 
@@ -122,7 +129,7 @@ operation Kill {
     }
 }
 
-/// Return the process whose call the current thread handles, the roles the loader bound that process to, and the tick the kernel accepted it. The process is controller, without roles, for a call the bootloader made. Refused with MISSING for a thread that handles no call.
+/// Return the process whose call the current thread handles, the module it was spawned from, the services that module serves, and the tick the kernel accepted it. The process is platform, serving nothing, for a call the host delivered. Refused with MISSING for a thread that handles no call.
 @readonly
 operation Origin {
     output := {
@@ -130,10 +137,29 @@ operation Origin {
         process: Id
 
         @required
+        module: Id
+
+        @required
         tick: Amount
 
         @required
         roles: Ids
+    }
+}
+
+/// Stop scheduling the calling thread until a thread of the same process wakes the key. A Wake that found no thread asleep on the key is kept, once, and the next Sleep on it returns at once.
+operation Sleep {
+    input := {
+        @required
+        key: Id
+    }
+}
+
+/// Make every thread of the calling process asleep on the key eligible again, or keep the wake for the next Sleep on it when none is.
+operation Wake {
+    input := {
+        @required
+        key: Id
     }
 }
 

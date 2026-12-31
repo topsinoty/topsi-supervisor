@@ -12,7 +12,12 @@ type Processes struct{}
 func (Processes) Caller() (core.Caller, error) {
 	origin, err := wire.Take(process.Origin())
 
-	return core.Caller{Process: string(origin.Process), Tick: uint64(origin.Tick)}, err
+	return core.Caller{
+		Process: string(origin.Process),
+		Module:  string(origin.Module),
+		Tick:    uint64(origin.Tick),
+		Roles:   wire.Names(origin.Roles),
+	}, err
 }
 
 func (Processes) State(target string) (core.State, error) {
@@ -33,4 +38,10 @@ func (Processes) ConfirmEnd(target string) (core.End, error) {
 	waited, err := wire.Take(process.Wait(types.ProcessID(target)))
 
 	return core.End(waited.End), err
+}
+
+func (Processes) Spawn(module string) (string, error) {
+	spawned, err := wire.Take(process.Spawn(types.Arguments{}, types.ID(module)))
+
+	return string(spawned.Process), err
 }

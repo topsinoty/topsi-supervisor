@@ -11,7 +11,7 @@ use os.types#Rejected
 
 /// Ordinary service that observes progress and requests controlled recovery.
 service Supervisor {
-    version: "0.5.0"
+    version: "0.5.1"
     operations: [
         Watch
         Progress
@@ -24,7 +24,7 @@ service Supervisor {
     ]
 }
 
-/// Begin monitoring the authorized target. The deadline is interval ticks after the kernel accepted the call. A role the target serves is required again after the target is stopped and cleaned up. Refused with DENIED for a process other than the caller or a role it does not fill, and INVALID for a deadline past the last tick.
+/// Begin monitoring the authorized target. The deadline is interval ticks after the kernel accepted the call. A target that serves the role is spawned again from the module it was spawned from after it is stopped and cleaned up. Refused with DENIED for a process other than the caller or a role it does not fill, and INVALID for a deadline past the last tick.
 operation Watch {
     input := {
         @required
@@ -58,5 +58,5 @@ operation Unwatch {
     }
 }
 
-/// Investigate every watch whose deadline the call's accepted tick has reached: inspect the target, stop a live one, confirm its end, require its role again within the restart bound and report it once to the system journal.
+/// Investigate every watch whose deadline the call's accepted tick has reached: inspect the target, stop a live one, confirm its end, spawn its role again within the restart bound and report it once to the system journal.
 operation Investigate {}

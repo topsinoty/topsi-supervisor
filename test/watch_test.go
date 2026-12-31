@@ -19,13 +19,9 @@ func Test_s09_a_refused_watch_observes_nothing(t *testing.T) {
 		t.Fatal(system.calls)
 	}
 
-	system.server = "p2"
+	system.caller.Roles = nil
 	_, err = supervisor.Watch("p1", 10, &files)
 	test.Expect(t, err, "DENIED")
-
-	system.failing["Server"] = values.Missing
-	_, err = supervisor.Watch("p1", 10, &files)
-	test.Expect(t, err, "MISSING")
 
 	system.failing["Caller"] = values.Unknown
 	_, err = supervisor.Watch("p1", 10, nil)

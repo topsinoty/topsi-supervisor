@@ -7,18 +7,18 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:supervisor@0.5.0".
+// This file contains wasmimport and wasmexport declarations for "os:supervisor@0.5.1".
 
-//go:wasmexport os:supervisor/supervisor@0.5.0#investigate
-//export os:supervisor/supervisor@0.5.0#investigate
+//go:wasmexport os:supervisor/supervisor@0.5.1#investigate
+//export os:supervisor/supervisor@0.5.1#investigate
 func wasmexport_Investigate() (result *cm.Result[Error, struct{}, Error]) {
 	result_ := Exports.Investigate()
 	result = &result_
 	return
 }
 
-//go:wasmexport os:supervisor/supervisor@0.5.0#progress
-//export os:supervisor/supervisor@0.5.0#progress
+//go:wasmexport os:supervisor/supervisor@0.5.1#progress
+//export os:supervisor/supervisor@0.5.1#progress
 func wasmexport_Progress(watch0 *uint8, watch1 uint32) (result *cm.Result[Error, struct{}, Error]) {
 	watch := cm.LiftString[types.ID]((*uint8)(watch0), (uint32)(watch1))
 	result_ := Exports.Progress(watch)
@@ -26,8 +26,8 @@ func wasmexport_Progress(watch0 *uint8, watch1 uint32) (result *cm.Result[Error,
 	return
 }
 
-//go:wasmexport os:supervisor/supervisor@0.5.0#unwatch
-//export os:supervisor/supervisor@0.5.0#unwatch
+//go:wasmexport os:supervisor/supervisor@0.5.1#unwatch
+//export os:supervisor/supervisor@0.5.1#unwatch
 func wasmexport_Unwatch(watch0 *uint8, watch1 uint32) (result *cm.Result[Error, struct{}, Error]) {
 	watch := cm.LiftString[types.ID]((*uint8)(watch0), (uint32)(watch1))
 	result_ := Exports.Unwatch(watch)
@@ -35,8 +35,8 @@ func wasmexport_Unwatch(watch0 *uint8, watch1 uint32) (result *cm.Result[Error, 
 	return
 }
 
-//go:wasmexport os:supervisor/supervisor@0.5.0#watch
-//export os:supervisor/supervisor@0.5.0#watch
+//go:wasmexport os:supervisor/supervisor@0.5.1#watch
+//export os:supervisor/supervisor@0.5.1#watch
 func wasmexport_Watch(interval0 uint64, process0 *uint8, process1 uint32, role0 uint32, role1 *uint8, role2 uint32, role3 *uint8, role4 uint32, role5 *uint8, role6 uint32) (result *cm.Result[string, ID, Error]) {
 	interval := (types.Amount)((uint64)(interval0))
 	process := cm.LiftString[types.ProcessID]((*uint8)(process0), (uint32)(process1))

@@ -15,6 +15,10 @@ func (Journal) Record(finding core.Finding) error {
 	return wire.Ended(journal.Record("supervisor", findingText(finding)))
 }
 
+func (Journal) Failed(subject string, failure error) error {
+	return wire.Ended(journal.Record("supervisor", fmt.Sprintf("%s: %s", subject, wire.Described(failure))))
+}
+
 func findingText(finding core.Finding) string {
 	if finding.Uninspected != nil {
 		return fmt.Sprintf(

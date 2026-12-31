@@ -27,20 +27,34 @@ type Processes interface {
 	Suspend(process string) error
 	Kill(process string) error
 	ConfirmEnd(process string) (End, error)
+	Spawn(module string) (process string, err error)
 }
 
-type Roles interface {
-	Server(role values.Contract) (process string, err error)
-	Start(role values.Contract) (instance string, err error)
+type Packages interface {
+	Install(address string) (module string, err error)
+	Allow(module string) error
+	Resume(after string) (Resumed, error)
+}
+
+type Desktop interface {
+	OpenDesktop() error
 }
 
 type Journal interface {
 	Record(finding Finding) error
+	Failed(subject string, failure error) error
 }
 
 type Caller struct {
 	Process string
+	Module  string
 	Tick    uint64
+	Roles   []string
+}
+
+type Resumed struct {
+	Module  string
+	Failure error
 }
 
 type Finding struct {
