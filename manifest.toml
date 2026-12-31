@@ -1,7 +1,7 @@
 name = 'supervisor'
 version = '0.4.0'
 imports = [
-  'os.process#Process@0.6.0',
+  'os.process#Process@0.7.0',
   'os.packages#Packages@0.7.0',
   'os.displaymanager#DisplayManager@0.6.0',
   'os.journal#Journal@0.5.0',
