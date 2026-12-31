@@ -1,6 +1,8 @@
 package adapters
 
 import (
+	"go.bytecodealliance.org/cm"
+
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
 	"github.com/topsinoty/topsi-supervisor/bindings/process"
@@ -44,4 +46,21 @@ func (Processes) Spawn(module string) (string, error) {
 	spawned, err := wire.Take(process.Spawn(types.Arguments{}, types.ID(module)))
 
 	return string(spawned.Process), err
+}
+
+func (Processes) Run(module string, arguments []string) (core.Ran, error) {
+	spawned, err := wire.Take(process.Spawn(types.Arguments(cm.ToList(arguments)), types.ID(module)))
+
+	if err != nil {
+		return core.Ran{}, err
+	}
+
+	waited, err := wire.Take(process.Wait(spawned.Process))
+	code, text := waited.Code.Some(), waited.Text.Some()
+
+	if err != nil || code == nil || text == nil {
+		return core.Ran{Code: -1, Text: waited.End.String()}, err
+	}
+
+	return core.Ran{Code: *code, Text: *text}, nil
 }

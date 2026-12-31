@@ -28,12 +28,12 @@ type Processes interface {
 	Kill(process string) error
 	ConfirmEnd(process string) (End, error)
 	Spawn(module string) (process string, err error)
+	Run(module string, arguments []string) (Ran, error)
 }
 
-type Packages interface {
-	Install(address string) (module string, err error)
-	Allow(module string) error
-	Resume(after string) (Resumed, error)
+type Ran struct {
+	Code int32
+	Text string
 }
 
 type Desktop interface {
@@ -43,6 +43,7 @@ type Desktop interface {
 type Journal interface {
 	Record(finding Finding) error
 	Failed(subject string, failure error) error
+	Unfinished(subject string, ran Ran) error
 }
 
 type Caller struct {
@@ -50,11 +51,6 @@ type Caller struct {
 	Module  string
 	Tick    uint64
 	Roles   []string
-}
-
-type Resumed struct {
-	Module  string
-	Failure error
 }
 
 type Finding struct {

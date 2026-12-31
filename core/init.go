@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-const usage = "supervisor [--start <module>] [--resume] [--install <address>] [--open-desktop] ..."
+const usage = "supervisor [--start <module>] [--run '<module> <arguments>'] [--open-desktop] ..."
 
 type Misuse string
 
@@ -48,16 +48,16 @@ func planned(arguments []string) ([]step, error) {
 		made := step{flag: arguments[index]}
 
 		switch made.flag {
-		case "--start", "--install":
+		case "--start", "--run":
 			index++
 
-			if index == len(arguments) {
+			if index == len(arguments) || strings.TrimSpace(arguments[index]) == "" {
 				return nil, Misuse(made.flag + " needs a value")
 			}
 
 			made.value = arguments[index]
 
-		case "--resume", "--open-desktop":
+		case "--open-desktop":
 
 		default:
 			return nil, Misuse("unknown argument " + made.flag)
@@ -76,38 +76,20 @@ func (supervisor *Supervisor) carryOut(next step) error {
 
 		return err
 
-	case "--resume":
-		return supervisor.resume()
-
-	case "--install":
-		module, err := supervisor.packages.Install(next.value)
-
-		if err != nil {
-			return err
-		}
-
-		return supervisor.packages.Allow(module)
+	case "--run":
+		return supervisor.run(next)
 	}
 
 	return supervisor.desktop.OpenDesktop()
 }
 
-func (supervisor *Supervisor) resume() error {
-	after := ""
+func (supervisor *Supervisor) run(next step) error {
+	words := strings.Fields(next.value)
+	ran, err := supervisor.processes.Run(words[0], words[1:])
 
-	for {
-		resumed, err := supervisor.packages.Resume(after)
-
-		if err != nil || resumed.Module == "" {
-			return err
-		}
-
-		if resumed.Failure != nil {
-			if err := supervisor.journal.Failed(resumed.Module, resumed.Failure); err != nil {
-				return err
-			}
-		}
-
-		after = resumed.Module
+	if err != nil || ran.Code == 0 {
+		return err
 	}
+
+	return supervisor.journal.Unfinished(next.String(), ran)
 }

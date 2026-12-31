@@ -2,6 +2,7 @@ package core_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/topsinoty/topsi-lib/go/test"
@@ -17,7 +18,7 @@ type system struct {
 	failing map[string]error
 	calls   []string
 	found   []core.Finding
-	resumed []core.Resumed
+	ran     map[string]core.Ran
 	noted   []string
 }
 
@@ -47,23 +48,10 @@ func (system *system) Spawn(module string) (string, error) {
 	return "p1", system.asked("Spawn", module)
 }
 
-func (system *system) Install(address string) (string, error) {
-	return "installed", system.asked("Install", address)
-}
+func (system *system) Run(module string, arguments []string) (core.Ran, error) {
+	command := strings.Join(append([]string{module}, arguments...), " ")
 
-func (system *system) Allow(module string) error { return system.asked("Allow", module) }
-
-func (system *system) Resume(after string) (core.Resumed, error) {
-	err := system.asked("Resume", after)
-
-	if err != nil || len(system.resumed) == 0 {
-		return core.Resumed{}, err
-	}
-
-	next := system.resumed[0]
-	system.resumed = system.resumed[1:]
-
-	return next, nil
+	return system.ran[command], system.asked("Run", command)
 }
 
 func (system *system) OpenDesktop() error { return system.asked("OpenDesktop", "") }
@@ -72,6 +60,12 @@ func (system *system) Record(finding core.Finding) error {
 	system.found = append(system.found, finding)
 
 	return system.asked("Record", finding.Target)
+}
+
+func (system *system) Unfinished(subject string, ran core.Ran) error {
+	system.noted = append(system.noted, subject+" "+ran.Text)
+
+	return system.asked("Unfinished", subject)
 }
 
 func (system *system) Failed(subject string, failure error) error {
@@ -85,8 +79,10 @@ func opened() (*core.Supervisor, *system) {
 		caller:  core.Caller{Process: "p1", Module: "fs", Roles: []string{files.Service}},
 		state:   core.Active,
 		failing: map[string]error{},
+		ran:     map[string]core.Ran{},
 	}
-	return core.New(system, system, system, system), system
+
+	return core.New(system, system, system), system
 }
 
 func watches(t *testing.T, supervisor *core.Supervisor, role *values.Contract) string {

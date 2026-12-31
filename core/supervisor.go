@@ -9,7 +9,6 @@ import (
 
 type Supervisor struct {
 	processes  Processes
-	packages   Packages
 	desktop    Desktop
 	journal    Journal
 	issued     uint64
@@ -40,10 +39,9 @@ type report struct {
 	attempts int
 }
 
-func New(processes Processes, packages Packages, desktop Desktop, journal Journal) *Supervisor {
+func New(processes Processes, desktop Desktop, journal Journal) *Supervisor {
 	return &Supervisor{
 		processes: processes,
-		packages:  packages,
 		desktop:   desktop,
 		journal:   journal,
 		restarts:  map[values.Contract]int{},
