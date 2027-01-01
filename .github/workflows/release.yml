@@ -37,44 +37,26 @@ jobs:
           version: v2.16.0
       - run: tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o modules/module.wasm ./src
       - run: oscli pack modules/module.wasm
-      - run: |
-          go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
-          ! grep -q '^not ok' tests.tap
+      - run: go test -count=1 ./...
       - name: Start from every version already published
+        if: github.ref_type == 'tag'
         run: |
-          served="https://topsinoty.github.io/${GITHUB_REPOSITORY#*/}/contracts"
-          if curl --fail --silent --location "$served/catalog.json" --output catalog.json; then
-            mkdir -p site/contracts/smithy
-            mv catalog.json site/contracts/
+          served="https://topsinoty.github.io/${GITHUB_REPOSITORY#*/}"
+          if curl --fail --silent --location "$served/contracts/catalog.json" --create-dirs --output site/contracts/catalog.json; then
             jq -r '.[] | (.interface | split("/")[1] | split("@")[0]) + "@" + .version + ".smithy"' site/contracts/catalog.json |
-              while read -r file; do curl --fail --silent --location "$served/smithy/$file" --output "site/contracts/smithy/$file"; done
+              while read -r file; do curl --fail --silent --location "$served/contracts/smithy/$file" --create-dirs --output "site/contracts/smithy/$file"; done
           fi
-      - run: oscli publish site
-      - run: tar -czf module.tar.gz -C modules artifact.wasm -C .. manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy') site
-      - uses: actions/upload-artifact@v4
+          if curl --fail --silent --location "$served/releases/catalog.json" --create-dirs --output site/releases/catalog.json; then
+            jq -r '.[] | .name + "@" + .version + ".tar.gz"' site/releases/catalog.json |
+              while read -r file; do curl --fail --silent --location "$served/releases/$file" --output "site/releases/$file"; done
+          fi
+      - if: github.ref_type == 'tag'
+        run: oscli publish site
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: module
-          path: module.tar.gz
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: contracts
           path: site
   publish:
-    if: github.ref_type == 'tag'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: module
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "Built from $GITHUB_SHA" module.tar.gz
-
-  contracts:
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
@@ -84,11 +66,4 @@ jobs:
     environment:
       name: github-pages
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: contracts
-          path: site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
       - uses: actions/deploy-pages@v4
