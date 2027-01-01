@@ -8,9 +8,9 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-supervisor/bindings/program"
-	provided "github.com/topsinoty/topsi-supervisor/bindings/supervisor"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/bindings/program"
+	provided "github.com/topsinoty/topsi-supervisor/src/bindings/supervisor"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 func Export(supervisor *core.Supervisor) {

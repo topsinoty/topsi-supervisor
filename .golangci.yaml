@@ -19,7 +19,7 @@ linters:
         logic:
           files: ['**/core/*.go']
           deny:
-            - pkg: github.com/topsinoty/topsi-supervisor/bindings
+            - pkg: github.com/topsinoty/topsi-supervisor/src/bindings
               desc: Logic neither calls nor serves a contract; the adapters do
             - pkg: github.com/topsinoty/topsi-lib/go/types
               desc: Logic speaks its own terms; the adapters turn a contract into them
@@ -28,9 +28,9 @@ linters:
         - pattern: ^(fmt\.Print.*|print|println)$
         - pattern: ^regexp\.
   exclusions:
-    paths: [bindings]
+    paths: [src/bindings]
 formatters:
   enable:
     - gofmt
   exclusions:
-    paths: [bindings]
+    paths: [src/bindings]

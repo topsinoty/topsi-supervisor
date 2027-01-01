@@ -28,30 +28,33 @@ jobs:
           unzip -q smithy.zip && sudo ./smithy-cli-linux-x86_64/install
           go install go.bytecodealliance.org/cmd/wit-bindgen-go@v0.7.0
           git clone --depth 1 https://github.com/topsinoty/oscli "$RUNNER_TEMP/oscli" && "$RUNNER_TEMP/oscli/install.sh"
-      - run: |
-          oscli system https://topsinoty.com/assets/system
-          oscli remote add host https://topsinoty.com/assets/system
-          oscli remote add display-manager https://topsinoty.github.io/topsi-display-manager
-          oscli remote add journal https://topsinoty.github.io/topsi-journal
-          oscli remote add kernel https://topsinoty.github.io/topsi-kernel
       - run: oscli sync
-      - run: go generate && git diff --exit-code -- bindings
-      - run: "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!bindings'"
+      - run: (cd src && go generate) && git diff --exit-code -- src/bindings
+      - run: "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!src/bindings'"
       - run: go vet ./...
       - uses: golangci/golangci-lint-action@v8
         with:
           version: v2.16.0
-      - run: tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
-      - run: oscli pack module.wasm
+      - run: tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o modules/module.wasm ./src
+      - run: oscli pack modules/module.wasm
       - run: |
           go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
           ! grep -q '^not ok' tests.tap
-      - run: tar -czf module.tar.gz artifact.wasm manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy')
+      - run: tar -czf module.tar.gz -C modules artifact.wasm -C .. manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy')
       - uses: actions/upload-artifact@v4
         with:
           name: module
           path: module.tar.gz
           if-no-files-found: error
+      - name: Start from every version already published
+        run: |
+          served="https://topsinoty.github.io/${GITHUB_REPOSITORY#*/}/contracts"
+          if curl --fail --silent --location "$served/catalog.json" --output catalog.json; then
+            mkdir -p site/contracts/smithy
+            mv catalog.json site/contracts/
+            jq -r '.[] | (.interface | split("/")[1] | split("@")[0]) + "@" + .version + ".smithy"' site/contracts/catalog.json |
+              while read -r file; do curl --fail --silent --location "$served/smithy/$file" --output "site/contracts/smithy/$file"; done
+          fi
       - run: oscli publish site
       - uses: actions/upload-artifact@v4
         with:

@@ -2,8 +2,8 @@
 package main
 
 import (
-	"github.com/topsinoty/topsi-supervisor/adapters"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/adapters"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 func init() {

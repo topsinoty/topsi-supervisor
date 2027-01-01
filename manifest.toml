@@ -1,12 +1,19 @@
 name = "supervisor"
 version = "0.5.0"
-dependencies = ["kernel/process", "display-manager/display-manager", "journal/journal"]
-exports = ["host/program"]
+dependencies = ["kernel/process@0.7.0", "display-manager/display-manager@0.7.0", "journal/journal@0.5.0"]
+exports = ["host/program@0.7.0"]
+system = "host"
 
 [limits]
 memory-bytes = 16777216
 threads = 4
 outstanding-calls = 4
+
+[remotes]
+display-manager = "https://topsinoty.github.io/topsi-display-manager"
+host = "https://topsinoty.com/assets/system"
+journal = "https://topsinoty.github.io/topsi-journal"
+kernel = "https://topsinoty.github.io/topsi-kernel"
 
 [[needs]]
 target = "os.process#Process"

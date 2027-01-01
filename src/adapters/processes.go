@@ -5,8 +5,8 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-supervisor/bindings/process"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/bindings/process"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 type Processes struct{}

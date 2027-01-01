@@ -7,7 +7,7 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/test"
 	"github.com/topsinoty/topsi-lib/go/values"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 var files = values.Contract{Service: "os.files#Files", Version: "0.5.0", Pin: "sha256:files"}

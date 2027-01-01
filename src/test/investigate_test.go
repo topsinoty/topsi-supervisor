@@ -7,7 +7,7 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/test"
 	"github.com/topsinoty/topsi-lib/go/values"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 func Test_s09_an_expired_target_is_isolated_stopped_confirmed_restarted_and_recorded_in_that_order(t *testing.T) {

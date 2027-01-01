@@ -7,7 +7,7 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/test"
 	"github.com/topsinoty/topsi-lib/go/values"
-	"github.com/topsinoty/topsi-supervisor/core"
+	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 
 func Test_s16_the_plan_is_carried_out_in_the_order_given(t *testing.T) {
