@@ -6,32 +6,36 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:display-manager@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:display-manager@0.7.0".
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 close
+//go:wasmimport os:display-manager/display-manager@0.7.0 close
 //go:noescape
 func wasmimport_Close(key0 *uint8, key1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 focus
+//go:wasmimport os:display-manager/display-manager@0.7.0 focus
 //go:noescape
 func wasmimport_Focus(key0 *uint8, key1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 input
+//go:wasmimport os:display-manager/display-manager@0.7.0 input
 //go:noescape
 func wasmimport_Input(entered0 uint32, key0 *uint8, key1 uint32, text0 *uint8, text1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 minimize
+//go:wasmimport os:display-manager/display-manager@0.7.0 minimize
 //go:noescape
 func wasmimport_Minimize(key0 *uint8, key1 uint32, minimized0 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 open
+//go:wasmimport os:display-manager/display-manager@0.7.0 open
 //go:noescape
 func wasmimport_Open(application0 *uint8, application1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 open-desktop
+//go:wasmimport os:display-manager/display-manager@0.7.0 open-desktop
 //go:noescape
 func wasmimport_OpenDesktop(result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display-manager/display-manager@0.6.0 place
+//go:wasmimport os:display-manager/display-manager@0.7.0 place
 //go:noescape
 func wasmimport_Place(height0 uint64, key0 *uint8, key1 uint32, width0 uint64, x0 uint32, y0 uint32, result *cm.Result[Error, struct{}, Error])
+
+//go:wasmimport os:display-manager/display-manager@0.7.0 reset
+//go:noescape
+func wasmimport_Reset(result *cm.Result[Error, struct{}, Error])
