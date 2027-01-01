@@ -40,12 +40,6 @@ jobs:
       - run: |
           go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
           ! grep -q '^not ok' tests.tap
-      - run: tar -czf module.tar.gz -C modules artifact.wasm -C .. manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy')
-      - uses: actions/upload-artifact@v4
-        with:
-          name: module
-          path: module.tar.gz
-          if-no-files-found: error
       - name: Start from every version already published
         run: |
           served="https://topsinoty.github.io/${GITHUB_REPOSITORY#*/}/contracts"
@@ -56,6 +50,12 @@ jobs:
               while read -r file; do curl --fail --silent --location "$served/smithy/$file" --output "site/contracts/smithy/$file"; done
           fi
       - run: oscli publish site
+      - run: tar -czf module.tar.gz -C modules artifact.wasm -C .. manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy') site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: module
+          path: module.tar.gz
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: contracts
