@@ -8,8 +8,8 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-supervisor/src/bindings/program"
-	provided "github.com/topsinoty/topsi-supervisor/src/bindings/supervisor"
+	"github.com/topsinoty/topsi-supervisor/modules/bindings/program"
+	provided "github.com/topsinoty/topsi-supervisor/modules/bindings/supervisor"
 	"github.com/topsinoty/topsi-supervisor/src/core"
 )
 

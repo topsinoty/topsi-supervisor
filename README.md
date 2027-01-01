@@ -8,8 +8,8 @@ It is an [oscli](https://github.com/topsinoty/oscli) project:
 
 - `manifest.toml` says where its contracts come from (`display-manager`, `host`, `journal`, `kernel`; `host` is the system), which it calls and serves, what it needs, and its limits.
 - `contracts/` holds the contracts it owns: `supervisor.smithy`. A tag publishes every version of them, so other modules can call them.
-- `src/` is the Go code. `src/bindings/` is generated from the contracts by `go generate`, kept in Git so a clone builds with Go alone.
-- `modules/` is what oscli makes, not in Git.
+- `src/` is the Go code.
+- `modules/` is what is generated, not in Git: what oscli makes, and `modules/bindings/`, the Go that `go generate` makes from the contracts.
 
 ```sh
 oscli sync
